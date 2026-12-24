@@ -54,6 +54,21 @@ run_analysis()
 
 `outputs/` dizininde metrikler (CSV), bölünme özeti, paket sürümleri, üç grafik oluşur. [GitHub Actions](https://github.com/muhammedaliyetimcok/hr-employee-attrition-prediction/actions) aynı komutları çalıştırır ve sonuçları indirilir dosya olarak saklar.
 
+## Yeniden çalıştırılan analiz
+
+R 4.5.2, tohum 123; eğitim kümesi 1.030, test kümesi 440 kayıt (369 No, 71 Yes). İki bağımsız CI çalıştırmasında aşağıdaki metrikler aynı çıktı:
+
+| Model | Accuracy | Sensitivity | Specificity | Balanced accuracy | F1 |
+|---|---:|---:|---:|---:|---:|
+| Çoğunluk baz çizgisi | 0.839 | 0.000 | 1.000 | 0.500 | 0.000 |
+| Karar Ağacı | 0.832 | 0.225 | 0.949 | 0.587 | 0.302 |
+| Random Forest | 0.850 | 0.127 | 0.989 | 0.558 | 0.214 |
+| Naive Bayes | 0.780 | 0.704 | 0.794 | 0.749 | 0.508 |
+
+Random Forest en yüksek doğruluğu elde etse de, pozitif sınıfı yakalamakta çoğunluk baz çizgisinden yalnızca sınırlı iyileşme sağlar. Naive Bayes dengeli doğruluk ve F1 açısından bu ayrımda en yüksek sonucu verir. Bu değerler bağımsız bir gerçek dünya doğrulaması değildir.
+
+[Doğrulama ve üretilen dosyalar](https://github.com/muhammedaliyetimcok/hr-employee-attrition-prediction/actions/runs/51670503971).
+
 ## Orijinal çalışma
 
 Aşağıdaki değerler ders sunumunun arşivlenmiş sonuçlarıdır. Güncel kodun sonuçları olarak sunulmaz; modelleme ve değerlendirme akışı güncellendiği için yeniden çalıştırılan metrikler farklı olabilir.

@@ -1,95 +1,98 @@
-# İnsan Kaynakları Verilerinde Çalışan Kaybı (Attrition) Tahmini
+# HR Employee Attrition Prediction
 
-Bilecik Şeyh Edebali Üniversitesi — İktisadi ve İdari Bilimler Fakültesi
-Yönetim Bilişim Sistemleri — Veri Madenciliği Dersi Sunum Raporu
+Bilecik Şeyh Edebali Üniversitesi — Yönetim Bilişim Sistemleri, Veri Madenciliği dersi
 
+**Hazırlayan:** Muhammed Ali Yetimçok  
 **Danışman:** Doç. Dr. Nur Kuban Torun
-**Hazırlayan:** Muhammed Ali Yetimçok
 
-## Proje Özeti
+## Proje özeti
 
-Bu proje, IBM HR Analytics veri seti üzerinde sınıflandırma algoritmaları kullanılarak
-çalışanların işten ayrılma (attrition) riskinin önceden tahmin edilmesini amaçlamaktadır.
-Amaç, İnsan Kaynakları departmanlarının riskli çalışanları erkenden tespit edip
-proaktif aksiyon alabilmesi için veriye dayalı bir karar destek mekanizması sunmaktır.
+IBM HR Analytics veri seti üzerinde üç sınıflandırma yaklaşımı karşılaştırılıyor: CART karar ağacı, Random Forest ve Naive Bayes. Çalışma, dengesiz sınıflarda tek başına doğruluk metriğinin neden yanıltıcı olabildiğini gösteren akademik bir R projesidir.
 
-Üç farklı sınıflandırma algoritması kurulmuş ve karşılaştırılmıştır:
+## Veri seti
 
-- **Karar Ağacı (CART / rpart)**
-- **Random Forest**
-- **Naive Bayes**
-
-## Veri Seti
-
-- **Kaynak:** [Kaggle — IBM HR Analytics Employee Attrition & Performance](https://www.kaggle.com/)
-- **Dosya:** [`data/WA_Fn-UseC_-HR-Employee-Attrition.csv`](data/WA_Fn-UseC_-HR-Employee-Attrition.csv)
-- **Boyut:** 1470 çalışan (satır), 35 özellik (sütun)
-- **Hedef değişken:** `Attrition` (Yes / No)
-- **Öne çıkan değişkenler:** `Age`, `MonthlyIncome`, `OverTime`, `DistanceFromHome`
+- [IBM HR Analytics Employee Attrition & Performance](https://www.kaggle.com/datasets/pavansubhasht/ibm-hr-analytics-attrition-dataset) (Kaggle; IBM veri bilimcileri tarafından oluşturulmuş kurgusal veri seti).
+- [CSV dosyası](data/WA_Fn-UseC_-HR-Employee-Attrition.csv), 1.470 satır, 35 sütun.
+- Hedef: `Attrition` (Yes / No).
+- Veri kaynağının belirttiği lisans: Open Database / Database Contents.
 
 ## Yöntem
 
-1. **Veriyi Anlama:** Değişkenler arası ilişki matrisi (korelasyon) incelenmiştir.
-2. **Veriyi Hazırlama:**
-   - Sıfır varyanslı sütunlar (`EmployeeCount`, `Over18`, `StandardHours`, `EmployeeNumber`) çıkarılmıştır.
-   - String tipindeki değişkenler `factor` tipine dönüştürülmüştür.
-   - Veri seti %70 eğitim / %30 test olarak ayrılmıştır (`caret::createDataPartition`).
-3. **Modelleme:** `rpart`, `randomForest` ve `e1071::naiveBayes` ile üç model kurulmuştur.
-4. **Değerlendirme:** Modeller test seti üzerinde Doğruluk (Accuracy) ve Hassasiyet (Sensitivity) metrikleriyle karşılaştırılmıştır.
+1. Hedef değişken bazında tabakalı, sabit tohumlu %70 eğitim / %30 test ayrımı.
+2. Çalışan kimliği, bilinen sabit sütunlar ve eğitim verisinde varyasyonu olmayan değişkenlerin çıkarılması; kategorik seviyelerin yalnızca eğitim kümesinden belirlenmesi.
+3. Karar ağacı, 100 ağaçlı Random Forest ve Laplace düzeltmeli Naive Bayes'in yalnızca eğitim verisiyle kurulması.
+4. Ayrı test kümesinde çoğunluk sınıfı baz çizgisi ile modellerin karşılaştırılması: accuracy, sensitivity (Yes), specificity, balanced accuracy, precision ve F1.
 
-## Sonuçlar
-
-| Algoritma      | Doğruluk (Accuracy) | Hassasiyet (Sensitivity) |
-|----------------|:--------------------:|:--------------------------:|
-| Karar Ağacı    | 0.832 (%83,2)         | 0.225 (%22,5)               |
-| Random Forest  | 0.861 (%86,1)         | 0.183 (%18,3)               |
-| Naive Bayes    | 0.777 (%77,7)         | 0.690 (%69,0)                |
-
-**Yorum:** Random Forest genel doğrulukta en başarılı model olsa da, işten ayrılacak
-çalışanları yakalama (sensitivity) konusunda Naive Bayes diğer modellere göre belirgin
-şekilde daha başarılıdır. Bir İK departmanı için "ayrılacak bir personeli kaçırmak"
-(False Negative), "sadık bir personeli şüpheli sanmaktan" (False Positive) daha maliyetli
-olduğundan, bu proje kapsamında **Naive Bayes** modeli stratejik olarak daha değerli
-bulunmuştur.
-
-En belirleyici değişkenin `OverTime` (Fazla Mesai) olduğu, bunu `MonthlyIncome`
-(Aylık Gelir) ve `Age` (Yaş) değişkenlerinin izlediği tespit edilmiştir.
-
-## Repo Yapısı
-
-```
-.
-├── data/
-│   └── WA_Fn-UseC_-HR-Employee-Attrition.csv   # IBM HR Analytics veri seti
-├── src/
-│   └── veri_madenciligi_kodlari.R              # Analiz kodu (R)
-├── figures/
-│   ├── korelasyon_matrisi.png                  # Değişkenler arası ilişki matrisi
-│   ├── karar_agaci.png                         # Budanmış karar ağacı görseli
-│   └── degisken_onem_duzeyleri.png             # Random Forest değişken önem grafiği
-├── report/
-│   └── Veri_Madenciligi_Proje_Raporu.docx      # Tam proje raporu (Word)
-└── README.md
-```
-
-## Kullanılan Kütüphaneler (R)
-
-`rpart`, `rpart.plot`, `caret`, `randomForest`, `corrplot`, `ggplot2`, `e1071`
+Korelasyon matrisi yalnızca eğitim kümesi üzerinden hesaplanır. Random Forest değişken önem grafiği nedensellik ispatı değildir. Test kümesi model seçmek veya hiperparametre ayarlamak için kullanılmaz; raporlanan ölçümler tek bir ayrımın sonuçlarıdır.
 
 ## Çalıştırma
 
+R 4.5.x ile, depo kök dizininden:
+
 ```r
-source("src/veri_madenciligi_kodlari.R")
-# Kod çalıştırıldığında bir dosya seçme penceresi açılır (file.choose());
-# açılan pencereden data/WA_Fn-UseC_-HR-Employee-Attrition.csv dosyasını seçin.
+install.packages(c("rpart", "rpart.plot", "caret", "randomForest", "corrplot", "e1071"),
+                 repos = "https://cloud.r-project.org")
 ```
 
-> **Not:** Kaynak dosyada (satır 55) `cm_tree` değişken atamasının başında fazladan bir
-> `9` karakteri bulunmaktadır (`9cm_tree <- ...`). Bu satır orijinal proje dosyasından
-> olduğu gibi korunmuştur; çalıştırmadan önce düzeltilmesi gerekir.
+```sh
+Rscript src/veri_madenciligi_kodlari.R
+Rscript tests/test_analysis.R
+```
 
-## Uygulama Senaryosu (Özet)
+Farklı dosya yolu ve çıktı klasörü belirtilebilir:
 
-1. Naive Bayes modeli ay başında yüksek riskli çalışanları işaretler.
-2. Karar ağacı kuralları ile bu çalışanların risk nedenleri incelenir (ör. yoğun fazla mesai + ortalama altı maaş).
-3. İK yöneticisi ilgili çalışanlarla kariyer görüşmesi planlar ve iş yükü/mesai dengesi sağlanır.
+```sh
+Rscript src/veri_madenciligi_kodlari.R data/WA_Fn-UseC_-HR-Employee-Attrition.csv outputs
+```
+
+RStudio üzerinden:
+
+```r
+source("src/veri_madenciligi_kodlari.R")
+run_analysis()
+```
+
+`outputs/` dizininde metrikler (CSV), bölünme özeti, paket sürümleri, üç grafik oluşur. [GitHub Actions](https://github.com/muhammedaliyetimcok/hr-employee-attrition-prediction/actions) aynı komutları çalıştırır ve sonuçları indirilir dosya olarak saklar.
+
+## Yeniden çalıştırılan analiz
+
+R 4.5.2, tohum 123; eğitim kümesi 1.030, test kümesi 440 kayıt (369 No, 71 Yes). İki bağımsız CI çalıştırmasında aşağıdaki metrikler aynı çıktı:
+
+| Model | Accuracy | Sensitivity | Specificity | Balanced accuracy | F1 |
+|---|---:|---:|---:|---:|---:|
+| Çoğunluk baz çizgisi | 0.839 | 0.000 | 1.000 | 0.500 | 0.000 |
+| Karar Ağacı | 0.832 | 0.225 | 0.949 | 0.587 | 0.302 |
+| Random Forest | 0.850 | 0.127 | 0.989 | 0.558 | 0.214 |
+| Naive Bayes | 0.780 | 0.704 | 0.794 | 0.749 | 0.508 |
+
+Random Forest en yüksek doğruluğu elde etse de, pozitif sınıfı yakalamakta çoğunluk baz çizgisinden yalnızca sınırlı iyileşme sağlar. Naive Bayes dengeli doğruluk ve F1 açısından bu ayrımda en yüksek sonucu verir. Bu değerler bağımsız bir gerçek dünya doğrulaması değildir.
+
+[Doğrulama ve üretilen dosyalar](https://github.com/muhammedaliyetimcok/hr-employee-attrition-prediction/actions/runs/51670503971).
+
+## Orijinal çalışma
+
+Aşağıdaki değerler ders sunumunun arşivlenmiş sonuçlarıdır. Güncel kodun sonuçları olarak sunulmaz; modelleme ve değerlendirme akışı güncellendiği için yeniden çalıştırılan metrikler farklı olabilir.
+
+| Algoritma | Accuracy | Sensitivity |
+|---|---:|---:|
+| Karar Ağacı | 0.832 | 0.225 |
+| Random Forest | 0.861 | 0.183 |
+| Naive Bayes | 0.777 | 0.690 |
+
+Orijinal [rapor](report/Veri_Madenciligi_Proje_Raporu.docx) ve [görseller](figures/) tarihsel proje çıktıları olarak korunmuştur.
+
+## Sınırlamalar
+
+Kurgusal ve kesitsel veri üzerinde yapılan eğitim amaçlı analiz, gerçek çalışanların gelecekte işten ayrılmasını güvenilir biçimde öngördüğünü göstermez. Veri seti yaş, cinsiyet ve medeni durum gibi özellikler içerir; modellerin gruplar açısından adilliği veya başka şirketlere genellenebilirliği doğrulanmamıştır. Bireysel işe alım, işten çıkarma, terfi, performans veya ücret kararlarında kullanılmamalıdır. Daha ileri analiz için önceden belirlenmiş ölçütlerle çapraz doğrulama, bağımsız veri ve adillik değerlendirmesi gerekir.
+
+## Dizinler
+
+| Dizin | İçerik |
+|---|---|
+| `data/` | Kaynak veri |
+| `src/` | R analiz kodu |
+| `tests/` | Veri, bölünme, metrik ve çıktı kontrolleri |
+| `figures/`, `report/` | Ders çalışmasının arşivlenmiş çıktıları |
+| `outputs/` | Yeniden üretilebilen yerel çıktılar (Git dışında) |
+
+**English summary:** Academic comparison of three R classification models on IBM's fictional attrition dataset, with reproducible stratified evaluation, a majority baseline, and automated checks for generated outputs. Not intended for employment decisions.

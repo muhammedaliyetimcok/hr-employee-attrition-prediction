@@ -7,7 +7,7 @@ Bilecik Şeyh Edebali Üniversitesi — Yönetim Bilişim Sistemleri, Veri Maden
 
 ## Proje özeti
 
-IBM HR Analytics veri seti üzerinde üç sınıflandırma yaklaşımı karşılaştırılıyor: CART karar ağacı, Random Forest ve Naive Bayes. Çalışma, dengesiz sınıflarda tek başına doğruluk metriğinin neden yanıltıcı olabildiğini gösteren akademik bir R projesidir.
+IBM HR Analytics veri setinde çalışan kaybını (`Attrition`) tahmin etmek için CART karar ağacı, Random Forest ve Naive Bayes modelleri karşılaştırıldı. Dengesiz sınıflar nedeniyle doğruluk metriği, duyarlılık ve dengeli doğrulukla birlikte değerlendirildi.
 
 ## Veri seti
 
@@ -18,7 +18,7 @@ IBM HR Analytics veri seti üzerinde üç sınıflandırma yaklaşımı karşıl
 
 ## Yöntem
 
-1. Hedef değişken bazında tabakalı, sabit tohumlu %70 eğitim / %30 test ayrımı.
+1. Hedef değişken bazında tabakalı, sabit rastgelelik tohumu ile %70 eğitim / %30 test ayrımı.
 2. Çalışan kimliği, bilinen sabit sütunlar ve eğitim verisinde varyasyonu olmayan değişkenlerin çıkarılması; kategorik seviyelerin yalnızca eğitim kümesinden belirlenmesi.
 3. Karar ağacı, 100 ağaçlı Random Forest ve Laplace düzeltmeli Naive Bayes'in yalnızca eğitim verisiyle kurulması.
 4. Ayrı test kümesinde çoğunluk sınıfı baz çizgisi ile modellerin karşılaştırılması: accuracy, sensitivity (Yes), specificity, balanced accuracy, precision ve F1.
@@ -52,9 +52,9 @@ source("src/veri_madenciligi_kodlari.R")
 run_analysis()
 ```
 
-`outputs/` dizininde metrikler (CSV), bölünme özeti, paket sürümleri, üç grafik oluşur. [GitHub Actions](https://github.com/muhammedaliyetimcok/hr-employee-attrition-prediction/actions) aynı komutları çalıştırır ve sonuçları indirilir dosya olarak saklar.
+`outputs/` dizininde metrikler (CSV), bölünme özeti, paket sürümleri, üç grafik oluşur. [GitHub Actions](https://github.com/muhammedaliyetimcok/hr-employee-attrition-prediction/actions) aynı komutları çalıştırır; üretilen dosyalar çalışma sayfasından indirilebilir.
 
-## Yeniden çalıştırılan analiz
+## Güncel sonuçlar
 
 R 4.5.2, tohum 123; eğitim kümesi 1.030, test kümesi 440 kayıt (369 No, 71 Yes). İki bağımsız CI çalıştırmasında aşağıdaki metrikler aynı çıktı:
 
@@ -67,7 +67,7 @@ R 4.5.2, tohum 123; eğitim kümesi 1.030, test kümesi 440 kayıt (369 No, 71 Y
 
 Random Forest en yüksek doğruluğu elde etse de, pozitif sınıfı yakalamakta çoğunluk baz çizgisinden yalnızca sınırlı iyileşme sağlar. Naive Bayes dengeli doğruluk ve F1 açısından bu ayrımda en yüksek sonucu verir. Bu değerler bağımsız bir gerçek dünya doğrulaması değildir.
 
-[Doğrulama ve üretilen dosyalar](https://github.com/muhammedaliyetimcok/hr-employee-attrition-prediction/actions/runs/51670503971).
+[Doğrulama ve üretilen dosyalar](https://github.com/muhammedaliyetimcok/hr-employee-attrition-prediction/actions/runs/51674385770).
 
 ## Orijinal çalışma
 
